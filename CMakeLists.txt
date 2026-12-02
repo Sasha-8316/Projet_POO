@@ -8,6 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Cœur du programme (logique métier), partagé par l'exécutable et les tests.
 add_library(coeur STATIC
     src/RegleConway.cpp
+    src/EtatVivante.cpp
+    src/EtatMorte.cpp
 )
 target_include_directories(coeur PUBLIC include)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

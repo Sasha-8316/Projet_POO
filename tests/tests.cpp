@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 
+#include "EtatMorte.hpp"
+#include "EtatVivante.hpp"
 #include "RegleConway.hpp"
 
 namespace {
@@ -28,10 +30,32 @@ void testRegleConway() {
     }
 }
 
+void testEtats() {
+    const EtatCellule* vivante = &EtatVivante::instance();
+    const EtatCellule* morte = &EtatMorte::instance();
+    RegleConway regle;
+
+    verifier(vivante->estVivante(), "EtatVivante doit être vivante");
+    verifier(!morte->estVivante(), "EtatMorte ne doit pas être vivante");
+
+    // Une seule instance partagée par état.
+    verifier(&EtatVivante::instance() == vivante, "EtatVivante doit être unique");
+    verifier(&EtatMorte::instance() == morte, "EtatMorte doit être unique");
+
+    // Naissance, survie, mort par isolement, mort par surpopulation.
+    verifier(morte->suivant(regle, 3) == vivante, "naissance : morte + 3 voisines -> vivante");
+    verifier(vivante->suivant(regle, 2) == vivante, "survie : vivante + 2 voisines -> vivante");
+    verifier(vivante->suivant(regle, 3) == vivante, "survie : vivante + 3 voisines -> vivante");
+    verifier(vivante->suivant(regle, 1) == morte, "isolement : vivante + 1 voisine -> morte");
+    verifier(vivante->suivant(regle, 4) == morte, "surpopulation : vivante + 4 voisines -> morte");
+    verifier(morte->suivant(regle, 2) == morte, "morte + 2 voisines -> reste morte");
+}
+
 } // namespace
 
 int main() {
     testRegleConway();
+    testEtats();
 
     if (nombreEchecs == 0) {
         std::cout << "Tous les tests passent.\n";
